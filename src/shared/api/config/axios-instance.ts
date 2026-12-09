@@ -10,6 +10,17 @@ const REQUEST_TIMEOUT_MS = 10_000;
 export const axiosInstance = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL,
   timeout: REQUEST_TIMEOUT_MS,
+  // VITE_USE_MOCK=true면 서버 대신 목업 응답을 돌려줘요.
+  // 목업 코드는 이때만 불러와서, 끈 채로 빌드하면 결과물에 들어가지 않아요.
+  adapter:
+    import.meta.env.VITE_USE_MOCK === 'true'
+      ? async (config) => {
+          const { mockAdapter } =
+            await import('@/shared/api/mock/mock-adapter');
+
+          return mockAdapter(config);
+        }
+      : undefined,
 });
 
 // 로그인한 뒤에는 모든 요청에 X-User-Id 헤더를 붙여요.
